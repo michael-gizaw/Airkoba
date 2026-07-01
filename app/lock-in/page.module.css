@@ -5,8 +5,8 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1.1rem;
-  padding: 2rem 1.5rem;
+  gap: 1rem;
+  padding: 5.5rem 1.25rem 2rem;
   text-align: center;
   background: radial-gradient(
     120% 90% at 50% 0%,
@@ -47,188 +47,104 @@
   color: var(--muted);
 }
 
-/* ---- The window seat ---- */
-.window {
-  width: min(270px, 68vw);
-  aspect-ratio: 0.74;
-  padding: 16px;
-  background: linear-gradient(175deg, #1b2340, #0c1122 70%);
-  border-radius: 96px;
-  box-shadow:
-    inset 0 1px 0 rgba(237, 232, 222, 0.14),
-    inset 0 -2px 6px rgba(0, 0, 0, 0.5),
-    0 30px 80px -30px rgba(0, 0, 0, 0.8);
+.routeTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-2);
   animation: fadeUp 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
-.pane {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  border-radius: 82px;
+.routeTitle svg {
+  color: var(--amber);
+}
+
+/* ---- The seatback screen ---- */
+.screen {
+  width: min(920px, 100%);
+  padding: 12px;
+  border-radius: 22px;
+  background: linear-gradient(175deg, #171e38, #0b101f 70%);
+  box-shadow:
+    inset 0 1px 0 rgba(237, 232, 222, 0.12),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.5),
+    0 34px 90px -34px rgba(0, 0, 0, 0.85);
+  animation: fadeUp 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.12s both;
+}
+
+.mapWrap {
+  border-radius: 12px;
   overflow: hidden;
-  background: linear-gradient(
-    180deg,
-    #04060e 0%,
-    #0a1124 42%,
-    #16244a 74%,
-    #2a3a6e 92%,
-    #3d4a7c 100%
-  );
-  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.55);
+  background:
+    radial-gradient(120% 130% at 50% 0%, rgba(38, 52, 100, 0.35), transparent 60%),
+    #060a16;
+  box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.45);
 }
 
-/* Night-sky starfield */
-.pane::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image:
-    radial-gradient(1px 1px at 22% 18%, rgba(237, 232, 222, 0.9), transparent 55%),
-    radial-gradient(1px 1px at 68% 9%, rgba(237, 232, 222, 0.7), transparent 55%),
-    radial-gradient(1.5px 1.5px at 81% 26%, rgba(237, 232, 222, 0.8), transparent 55%),
-    radial-gradient(1px 1px at 41% 32%, rgba(237, 232, 222, 0.55), transparent 55%),
-    radial-gradient(1px 1px at 12% 44%, rgba(237, 232, 222, 0.65), transparent 55%),
-    radial-gradient(1.5px 1.5px at 57% 21%, rgba(245, 200, 107, 0.75), transparent 55%),
-    radial-gradient(1px 1px at 88% 47%, rgba(237, 232, 222, 0.5), transparent 55%),
-    radial-gradient(1px 1px at 33% 8%, rgba(237, 232, 222, 0.75), transparent 55%),
-    radial-gradient(1px 1px at 74% 38%, rgba(237, 232, 222, 0.45), transparent 55%);
-}
-
-/* Warm horizon glow low in the window — the city you're flying toward. */
-.pane::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 30%;
-  background: linear-gradient(
-    180deg,
-    transparent,
-    rgba(255, 180, 84, 0.14) 55%,
-    rgba(255, 180, 84, 0.28) 100%
-  );
-}
-
-/* Clouds drifting past below */
-.cloud {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(9px);
-  background: radial-gradient(
-    closest-side,
-    rgba(237, 232, 222, 0.2),
-    transparent
-  );
-  animation: drift linear infinite;
-}
-
-.cloudA {
-  width: 78%;
-  height: 14%;
-  top: 56%;
-  animation-duration: 44s;
-  animation-delay: -12s;
-}
-
-.cloudB {
-  width: 55%;
-  height: 11%;
-  top: 71%;
-  opacity: 0.8;
-  animation-duration: 62s;
-  animation-delay: -40s;
-}
-
-.cloudC {
-  width: 92%;
-  height: 16%;
-  top: 82%;
-  opacity: 0.65;
-  animation-duration: 34s;
-  animation-delay: -22s;
-}
-
-/* ---- Route progress ---- */
-.strip {
-  margin-top: 0.9rem;
-  width: min(360px, 82vw);
+/* ---- IFE stats strip ---- */
+.stats {
   display: flex;
-  align-items: center;
-  gap: 0.8rem;
-  animation: fadeUp 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s both;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.25rem 1.6rem;
+  padding: 0.9rem 1.1rem 0.45rem;
+  text-align: left;
 }
 
-.stripCode {
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 7rem;
+}
+
+.statHero {
+  min-width: 11.5rem;
+  margin-right: auto;
+}
+
+.statValue {
   font-family: var(--font-mono);
-  font-size: 0.74rem;
-  letter-spacing: 0.14em;
-  color: var(--ink-2);
-}
-
-.stripTrack {
-  position: relative;
-  flex: 1;
-  height: 16px;
-}
-
-.stripTrack::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  height: 1px;
-  background-image: linear-gradient(
-    90deg,
-    rgba(237, 232, 222, 0.3) 0 6px,
-    transparent 6px 12px
-  );
-  background-size: 12px 1px;
-}
-
-.stripPlane {
-  position: absolute;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  color: var(--amber-hot);
-  filter: drop-shadow(0 0 8px rgba(255, 180, 84, 0.5));
-  transition: left 1s linear;
-}
-
-/* ---- Clock ---- */
-.clock {
-  font-family: var(--font-display);
-  font-variation-settings: "opsz" 90;
-  font-weight: 380;
-  font-size: clamp(2.4rem, 7vw, 3.4rem);
-  line-height: 1.05;
+  font-size: 0.92rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
-  animation: fadeUp 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.25s both;
+}
+
+.statHero .statValue {
+  font-family: var(--font-display);
+  font-variation-settings: "opsz" 60;
+  font-weight: 400;
+  font-size: 1.65rem;
+  line-height: 1.1;
+  letter-spacing: 0;
 }
 
 .seconds {
   color: var(--amber);
 }
 
-.note {
+.statLabel {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.12em;
+  font-size: 0.6rem;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--muted);
-  animation: fadeUp 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s both;
 }
 
+/* ---- Below the screen ---- */
 .soon {
-  margin-top: 1.4rem;
+  margin-top: 0.9rem;
   font-family: var(--font-mono);
   font-size: 0.64rem;
   letter-spacing: 0.1em;
   color: rgba(126, 136, 163, 0.6);
-  animation: fadeUp 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.35s both;
+  animation: fadeUp 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.25s both;
 }
 
 .deplane {
@@ -244,6 +160,23 @@
   color: var(--amber);
 }
 
+/* Fallback (arrived without a boarding pass) */
+.bigline {
+  font-family: var(--font-display);
+  font-variation-settings: "opsz" 60;
+  font-weight: 400;
+  font-size: clamp(1.6rem, 4.5vw, 2.4rem);
+  color: var(--ink);
+}
+
+.note {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
 /* ---- Motion ---- */
 @keyframes fadeUp {
   from {
@@ -256,30 +189,31 @@
   }
 }
 
-@keyframes drift {
-  from {
-    transform: translateX(-130%);
+/* ---- Responsive ---- */
+@media (max-width: 640px) {
+  .cabin {
+    padding-top: 5rem;
   }
-  to {
-    transform: translateX(230%);
+
+  .stats {
+    gap: 0.6rem 1.2rem;
+    padding: 0.85rem 0.6rem 0.4rem;
+  }
+
+  .statHero {
+    width: 100%;
+    margin-right: 0;
+  }
+
+  .stat {
+    min-width: 5.6rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .window,
-  .strip,
-  .clock,
-  .note,
+  .routeTitle,
+  .screen,
   .soon {
     animation: none;
-  }
-
-  .cloud {
-    animation: none;
-    transform: none;
-  }
-
-  .stripPlane {
-    transition: none;
   }
 }

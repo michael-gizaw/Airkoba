@@ -4,17 +4,18 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { AIRPORTS } from "../airports";
-import { arrivalLocal, estimateMinutes, haversineKm, ticketBits } from "../flight";
+import { estimateMinutes, haversineKm, ticketBits } from "../flight";
+import SeatbackMap from "./SeatbackMap";
 import styles from "./page.module.css";
-
-const PLANE = (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-    <path d="M2 21 23 12 2 3l0 7 15 2-15 2z" />
-  </svg>
-);
 
 function two(n: number) {
   return String(n).padStart(2, "0");
+}
+
+// smoothstep — eases the climb and descent phases
+function ease(x: number) {
+  const c = Math.min(Math.max(x, 0), 1);
+  return c * c * (3 - 2 * c);
 }
 
 export default function Cabin() {
@@ -30,13 +31,7 @@ export default function Cabin() {
     if (!from || !to || from.code === to.code) return null;
     const km = haversineKm(from, to);
     const minutes = estimateMinutes(km);
-    return {
-      from,
-      to,
-      minutes,
-      lands: arrivalLocal(to, minutes),
-      ...ticketBits(from.code, to.code),
-    };
+    return { from, to, km, minutes, ...ticketBits(from.code, to.code) };
   }, [params]);
 
   const [departed] = useState(() => Date.now());
@@ -47,21 +42,10 @@ export default function Cabin() {
     return () => clearInterval(id);
   }, []);
 
-  const sky = (
-    <div className={styles.window}>
-      <div className={styles.pane}>
-        <span className={`${styles.cloud} ${styles.cloudA}`} />
-        <span className={`${styles.cloud} ${styles.cloudB}`} />
-        <span className={`${styles.cloud} ${styles.cloudC}`} />
-      </div>
-    </div>
-  );
-
   if (!flight) {
     return (
       <main className={styles.cabin}>
-        {sky}
-        <p className={styles.clock}>No boarding pass</p>
+        <p className={styles.bigline}>No boarding pass</p>
         <p className={styles.note}>
           Head back to the gate and pick a route first
         </p>
@@ -76,10 +60,34 @@ export default function Cabin() {
   const elapsedMs = Math.min(now - departed, totalMs);
   const remainingMs = totalMs - elapsedMs;
   const landed = remainingMs <= 0;
-  const pct = (elapsedMs / totalMs) * 100;
+  const progress = elapsedMs / totalMs;
   const rh = Math.floor(remainingMs / 3600000);
   const rm = Math.floor((remainingMs % 3600000) / 60000);
   const rs = Math.floor((remainingMs % 60000) / 1000);
+
+  // Climb out, cruise, descend — the seatback numbers follow the phase of
+  // flight instead of sitting frozen at cruise the whole way.
+  const climbMs = Math.min(20 * 60000, totalMs * 0.15);
+  const descentMs = Math.min(25 * 60000, totalMs * 0.2);
+  const phase = landed
+    ? 0
+    : Math.min(ease(elapsedMs / climbMs), ease(remainingMs / descentMs));
+  const wobble = Math.sin(now / 45000);
+  const speed = Math.round((phase * (870 + 18 * wobble)) / 5) * 5;
+  const altitude = Math.round((phase * (36000 + 900 * wobble)) / 100) * 100;
+  const togo = Math.max(0, Math.round(flight.km * (remainingMs / totalMs)));
+
+  let localTime = "";
+  try {
+    localTime = new Intl.DateTimeFormat("en-US", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+      timeZone: flight.to.tz,
+    }).format(new Date(now));
+  } catch {
+    // unknown timezone — drop the stat rather than the flight
+  }
 
   return (
     <main className={styles.cabin}>
@@ -92,38 +100,63 @@ export default function Cabin() {
         </span>
       </header>
 
-      {sky}
+      <p className={styles.routeTitle}>
+        {flight.from.city}
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M2 21 23 12 2 3l0 7 15 2-15 2z" />
+        </svg>
+        {flight.to.city}
+      </p>
 
-      <div className={styles.strip} aria-hidden="true">
-        <span className={styles.stripCode}>{flight.from.code}</span>
-        <span className={styles.stripTrack}>
-          <span
-            className={styles.stripPlane}
-            style={{ left: `${Math.min(pct, 97)}%` }}
-          >
-            {PLANE}
-          </span>
-        </span>
-        <span className={styles.stripCode}>{flight.to.code}</span>
+      <div className={styles.screen}>
+        <div className={styles.mapWrap}>
+          <SeatbackMap
+            from={flight.from}
+            to={flight.to}
+            progress={landed ? 1 : progress}
+          />
+        </div>
+
+        <div className={styles.stats}>
+          <div className={`${styles.stat} ${styles.statHero}`}>
+            <span className={styles.statValue} role="timer">
+              {landed ? (
+                "Wheels down"
+              ) : (
+                <>
+                  {rh}h {two(rm)}m{" "}
+                  <span className={styles.seconds}>{two(rs)}s</span>
+                </>
+              )}
+            </span>
+            <span className={styles.statLabel}>
+              {landed ? `landed in ${flight.to.city}` : "to landing"}
+            </span>
+          </div>
+          <div className={styles.stat}>
+            <span className={styles.statValue}>
+              {togo.toLocaleString("en-US")} km
+            </span>
+            <span className={styles.statLabel}>to go</span>
+          </div>
+          <div className={styles.stat}>
+            <span className={styles.statValue}>{speed} km/h</span>
+            <span className={styles.statLabel}>ground speed</span>
+          </div>
+          <div className={styles.stat}>
+            <span className={styles.statValue}>
+              {altitude.toLocaleString("en-US")} ft
+            </span>
+            <span className={styles.statLabel}>altitude</span>
+          </div>
+          {localTime && (
+            <div className={styles.stat}>
+              <span className={styles.statValue}>{localTime}</span>
+              <span className={styles.statLabel}>{flight.to.city} time</span>
+            </div>
+          )}
+        </div>
       </div>
-
-      {landed ? (
-        <>
-          <p className={styles.clock}>Wheels down</p>
-          <p className={styles.note}>
-            You landed in {flight.to.city}, nice flight
-          </p>
-        </>
-      ) : (
-        <>
-          <p className={styles.clock} role="timer">
-            {rh}h {two(rm)}m <span className={styles.seconds}>{two(rs)}s</span>
-          </p>
-          <p className={styles.note}>
-            until landing{flight.lands ? ` · ${flight.lands} local in ${flight.to.city}` : ""}
-          </p>
-        </>
-      )}
 
       <p className={styles.soon}>your tray-table study tools land here soon</p>
 

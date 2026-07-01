@@ -1,0 +1,85 @@
+.map {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.graticule {
+  fill: none;
+  stroke: rgba(237, 232, 222, 0.045);
+  stroke-width: 0.5;
+}
+
+.land {
+  fill: #1c2340;
+  stroke: rgba(108, 122, 178, 0.32);
+  stroke-width: 0.5;
+}
+
+.routeRest {
+  fill: none;
+  stroke: rgba(126, 136, 163, 0.55);
+  stroke-width: 1.4;
+  stroke-dasharray: 3 5;
+  stroke-linecap: round;
+}
+
+.routeFlown {
+  fill: none;
+  stroke: var(--amber-hot);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 5px rgba(255, 180, 84, 0.55));
+}
+
+.endpoint {
+  fill: var(--amber);
+}
+
+.pulse {
+  fill: none;
+  stroke: var(--amber);
+  stroke-width: 1;
+  animation: pulse 2.4s ease-out infinite;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+
+.label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  fill: var(--ink-2);
+}
+
+.plane {
+  fill: var(--amber-hot);
+  filter: drop-shadow(0 0 7px rgba(255, 180, 84, 0.65));
+  transition: transform 1s linear;
+}
+
+@keyframes pulse {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.5);
+  }
+  70% {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse {
+    animation: none;
+    opacity: 0.4;
+  }
+
+  .plane {
+    transition: none;
+  }
+}

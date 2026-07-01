@@ -1,142 +1,254 @@
 .page {
-  --background: #fafafa;
-  --foreground: #fff;
-
-  --text-primary: #000;
-  --text-secondary: #666;
-
-  --button-primary-hover: #383838;
-  --button-secondary-hover: #f2f2f2;
-  --button-secondary-border: #ebebeb;
-
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-geist-sans);
-  background-color: var(--background);
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  overflow: hidden;
+  background: radial-gradient(
+    115% 90% at 50% 4%,
+    #121a34 0%,
+    var(--bg-1) 42%,
+    var(--bg-0) 100%
+  );
 }
 
-.main {
+/* Atmosphere: warm lamplight low behind the globe, cool night sky up high. */
+.aurora {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(58% 42% at 50% 80%, rgba(245, 200, 107, 0.16), transparent 72%),
+    radial-gradient(80% 55% at 50% 26%, rgba(58, 72, 132, 0.32), transparent 70%);
+}
+
+/* Positioned by its top edge so the globe reads as a horizon low on the
+   screen — the hero always sits above it in clear night sky. */
+.globeWrap {
+  position: absolute;
+  left: 50%;
+  top: 47vh;
+  width: min(132vmin, 1180px);
+  height: min(132vmin, 1180px);
+  transform: translateX(-50%);
+  z-index: 1;
+}
+
+/* Darkens the upper band so the headline stays legible over the globe. */
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    var(--bg-1) 0%,
+    rgba(10, 14, 26, 0.62) 22%,
+    rgba(10, 14, 26, 0) 48%
+  );
+}
+
+/* ---- Top bar ---- */
+.topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 5;
   display: flex;
-  flex: 1;
-  width: 100%;
-  max-width: 800px;
-  flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  background-color: var(--foreground);
-  padding: 120px 60px;
+  gap: 1rem;
+  padding: clamp(1.1rem, 3vw, 1.8rem) clamp(1.2rem, 4vw, 2.6rem);
+  animation: fade 1s ease 0.15s both;
 }
 
-.intro {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  text-align: left;
-  gap: 24px;
-}
-
-.intro h1 {
-  max-width: 320px;
-  font-size: 40px;
+.wordmark {
+  font-family: var(--font-sans);
   font-weight: 600;
-  line-height: 48px;
-  letter-spacing: -2.4px;
-  text-wrap: balance;
-  color: var(--text-primary);
+  font-size: 1.18rem;
+  letter-spacing: -0.015em;
+  color: var(--ink);
 }
 
-.intro p {
-  max-width: 440px;
-  font-size: 18px;
-  line-height: 32px;
-  text-wrap: balance;
-  color: var(--text-secondary);
+.wordmarkAccent {
+  color: var(--amber);
 }
 
-.intro a {
-  font-weight: 500;
-  color: var(--text-primary);
-}
-
-.ctas {
-  display: flex;
-  flex-direction: row;
-  width: 100%;
-  max-width: 440px;
-  gap: 16px;
-  font-size: 14px;
-}
-
-.ctas a {
-  display: flex;
-  justify-content: center;
+.pill {
+  display: inline-flex;
   align-items: center;
-  height: 40px;
-  padding: 0 16px;
-  border-radius: 128px;
-  border: 1px solid transparent;
-  transition: 0.2s;
-  cursor: pointer;
-  width: fit-content;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(16, 22, 43, 0.5);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.pulse {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--amber-hot);
+  box-shadow: 0 0 0 0 var(--amber-glow);
+  animation: pulse 2.4s ease-out infinite;
+}
+
+.pillNum {
+  color: var(--ink);
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 
-a.primary {
-  background: var(--text-primary);
-  color: var(--background);
-  gap: 8px;
+.pillLabel {
+  color: var(--muted);
 }
 
-a.secondary {
-  border-color: var(--button-secondary-border);
+/* ---- Hero ---- */
+.hero {
+  position: relative;
+  z-index: 5;
+  margin: clamp(5rem, 13vh, 9rem) auto 0;
+  width: 100%;
+  max-width: 46rem;
+  padding: 0 1.5rem;
+  text-align: center;
 }
 
-/* Enable hover only on non-touch devices */
-@media (hover: hover) and (pointer: fine) {
-  a.primary:hover {
-    background: var(--button-primary-hover);
-    border-color: transparent;
-  }
+.headline {
+  font-family: var(--font-display);
+  font-optical-sizing: none;
+  font-variation-settings: "opsz" 144;
+  font-weight: 360;
+  font-size: clamp(2.9rem, 8.6vw, 6rem);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  max-width: 100%;
+  text-wrap: balance;
+  animation: fadeUp 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.1s both;
+}
 
-  a.secondary:hover {
-    background: var(--button-secondary-hover);
-    border-color: transparent;
+.emph {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--amber);
+}
+
+.support {
+  margin: clamp(1.3rem, 3vw, 1.9rem) auto 0;
+  max-width: 34rem;
+  font-size: clamp(1.02rem, 2.4vw, 1.2rem);
+  line-height: 1.55;
+  color: var(--ink-2);
+  text-wrap: pretty;
+  animation: fadeUp 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.24s both;
+}
+
+.cta {
+  margin: clamp(2rem, 4.5vw, 2.8rem) auto 0;
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 1.02rem;
+  letter-spacing: -0.01em;
+  color: var(--bg-0);
+  background: linear-gradient(180deg, #ffd894, var(--amber-hot));
+  padding: 0.95rem 1.7rem 0.95rem 1.9rem;
+  border-radius: 999px;
+  box-shadow:
+    0 0 0 1px rgba(255, 180, 84, 0.4),
+    0 12px 32px -8px rgba(255, 180, 84, 0.5);
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 0.25s ease;
+  animation: fadeUp 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.38s both;
+}
+
+.cta:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 0 0 1px rgba(255, 205, 130, 0.65),
+    0 18px 46px -10px rgba(255, 180, 84, 0.78);
+}
+
+.cta:active {
+  transform: translateY(0);
+}
+
+.ctaArrow {
+  transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.cta:hover .ctaArrow {
+  transform: translateX(3px);
+}
+
+/* ---- Motion ---- */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 
-@media (max-width: 600px) {
-  .main {
-    padding: 48px 24px;
+@keyframes fade {
+  from {
+    opacity: 0;
   }
-
-  .intro {
-    gap: 16px;
-  }
-
-  .intro h1 {
-    font-size: 32px;
-    line-height: 40px;
-    letter-spacing: -1.92px;
+  to {
+    opacity: 1;
   }
 }
 
-@media (prefers-color-scheme: dark) {
-  .logo {
-    filter: invert();
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 180, 84, 0.5);
+  }
+  70% {
+    box-shadow: 0 0 0 9px rgba(255, 180, 84, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 180, 84, 0);
+  }
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 640px) {
+  .globeWrap {
+    top: 52vh;
+    width: min(150vmin, 720px);
+    height: min(150vmin, 720px);
   }
 
-  .page {
-    --background: #000;
-    --foreground: #000;
+  .hero {
+    margin-top: clamp(4.5rem, 12vh, 7rem);
+  }
 
-    --text-primary: #ededed;
-    --text-secondary: #999;
+  .pillLabel {
+    display: none;
+  }
+}
 
-    --button-primary-hover: #ccc;
-    --button-secondary-hover: #1a1a1a;
-    --button-secondary-border: #1a1a1a;
+@media (prefers-reduced-motion: reduce) {
+  .topbar,
+  .headline,
+  .support,
+  .cta,
+  .micro,
+  .pulse {
+    animation: none;
   }
 }

@@ -2,6 +2,8 @@
   "name": "airkoba",
   "version": "0.1.0",
   "private": true,
+  "description": "Board a virtual flight and study for the whole ride — the flight time is your session",
+  "license": "MIT",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

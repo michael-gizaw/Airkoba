@@ -23,7 +23,7 @@ export default function Home() {
         <h1 className={styles.headline}>
           Study your way to
           <br />
-          <em className={styles.emph}>cloud 9</em>
+          <em className={styles.emph}>cloud nine</em>
         </h1>
 
         <p className={styles.support}>

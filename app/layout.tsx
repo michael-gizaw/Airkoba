@@ -1,33 +1,33 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Fraunces } from "next/font/google";
+import { GeistSans } from "geist/font/sans";
+import { GeistMono } from "geist/font/mono";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-// Warm optical serif — used once, for the hero. Editorial gravitas against
-// the slang of "lock in".
-const fraunces = Fraunces({
+// All fonts are self-hosted so route compilation never waits on a network
+// fetch (next/font/google could stall for ~100s on a cold/flaky connection).
+// Geist Sans/Mono come from the `geist` package; Fraunces is bundled locally.
+const fraunces = localFont({
   variable: "--font-fraunces",
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-  axes: ["opsz"],
   display: "swap",
+  src: [
+    {
+      path: "./fonts/fraunces-normal.woff2",
+      weight: "100 900",
+      style: "normal",
+    },
+    {
+      path: "./fonts/fraunces-italic.woff2",
+      weight: "100 900",
+      style: "italic",
+    },
+  ],
 });
 
 export const metadata: Metadata = {
   title: "Airkoba",
   description:
-    "Study your way to cloud 9 with Airkoba, where focus goes global and thousands of students are locked in right now",
+    "Study your way to cloud nine with Airkoba, where focus goes global and thousands of students are locked in right now",
 };
 
 export default function RootLayout({
@@ -38,7 +38,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${fraunces.variable}`}
+      className={`${GeistSans.variable} ${GeistMono.variable} ${fraunces.variable}`}
     >
       <body>{children}</body>
     </html>

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import localFont from "next/font/local";
@@ -28,6 +28,16 @@ export const metadata: Metadata = {
   title: "Airkoba",
   description:
     "Study your way to cloud nine with Airkoba, where focus goes global and thousands of students are locked in right now",
+};
+
+// Declare the dark scheme at the document level (emits
+// <meta name="color-scheme" content="dark">). Without this the browser's
+// first paint of a new/background tab uses its default white canvas until
+// the CSS is applied, which shows as a white flash that only clears on a
+// repaint (e.g. switching tabs away and back).
+export const viewport: Viewport = {
+  colorScheme: "dark",
+  themeColor: "#05070f",
 };
 
 export default function RootLayout({

@@ -1,0 +1,335 @@
+.wrap {
+  margin-top: clamp(2rem, 4.5vw, 2.6rem);
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: fadeUp 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.38s both;
+}
+
+/* ---- Route strip ---- */
+.route {
+  width: 100%;
+  max-width: 40rem;
+  display: flex;
+  align-items: stretch;
+  text-align: left;
+  background: rgba(16, 22, 43, 0.55);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: border-color 0.25s ease;
+}
+
+.route:focus-within {
+  border-color: rgba(245, 200, 107, 0.4);
+}
+
+.field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.85rem 1.15rem;
+}
+
+/* The dashed flight path joining the two fields, plane mid-route. */
+.path {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  color: var(--amber);
+  background: var(--bg-2);
+  border: 1px dashed rgba(245, 200, 107, 0.35);
+  border-radius: 50%;
+  z-index: 2;
+}
+
+.field + .field {
+  border-left: 1px dashed var(--line);
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.input {
+  width: 100%;
+  background: none;
+  border: none;
+  outline: none;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.input::placeholder {
+  color: rgba(126, 136, 163, 0.65);
+  font-weight: 400;
+}
+
+/* ---- Suggestion list ---- */
+.list {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  list-style: none;
+  padding: 0.35rem;
+  background: rgba(16, 22, 43, 0.97);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.7);
+  max-height: 288px;
+  overflow-y: auto;
+}
+
+.opt {
+  display: flex;
+  align-items: baseline;
+  gap: 0.65rem;
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  background: none;
+  border: none;
+  border-radius: 9px;
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+}
+
+.optActive {
+  background: rgba(245, 200, 107, 0.1);
+}
+
+.optCode {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--amber);
+  min-width: 2.4rem;
+}
+
+.optCity {
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.optName {
+  flex: 1;
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---- Random route ---- */
+.shuffle {
+  margin-top: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  background: none;
+  border: 1px dashed var(--line);
+  border-radius: 999px;
+  padding: 0.45rem 0.95rem;
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.shuffle:hover {
+  color: var(--amber);
+  border-color: rgba(245, 200, 107, 0.45);
+}
+
+/* ---- Boarding-pass stub ---- */
+.stub {
+  margin-top: 1.1rem;
+  width: 100%;
+  max-width: 40rem;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  text-align: left;
+  padding: 1rem 1.25rem;
+  background: linear-gradient(180deg, rgba(16, 22, 43, 0.8), rgba(10, 14, 26, 0.8));
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  animation: fadeUp 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.stubInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.stubCodes {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  color: var(--ink-2);
+}
+
+.stubPlane {
+  display: inline-flex;
+  color: var(--amber);
+}
+
+.stubKm {
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+
+.stubKm::before {
+  content: "· ";
+}
+
+.stubTime {
+  font-family: var(--font-display);
+  font-variation-settings: "opsz" 60;
+  font-weight: 400;
+  font-size: clamp(1.7rem, 4vw, 2.2rem);
+  line-height: 1.1;
+  color: var(--amber);
+}
+
+.stubLabel {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* The tear line before the Board action, like a boarding-pass perforation. */
+.board {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.98rem;
+  letter-spacing: -0.01em;
+  color: var(--bg-0);
+  background: linear-gradient(180deg, #ffd894, var(--amber-hot));
+  padding: 0.75rem 1.35rem;
+  border-radius: 999px;
+  box-shadow:
+    0 0 0 1px rgba(255, 180, 84, 0.4),
+    0 12px 30px -10px rgba(255, 180, 84, 0.55);
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 0.25s ease;
+}
+
+.stub::after {
+  content: "";
+  order: 1;
+  align-self: stretch;
+  border-left: 1px dashed rgba(237, 232, 222, 0.22);
+  margin: -0.35rem 0 -0.35rem auto;
+}
+
+.board {
+  order: 2;
+}
+
+.board:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 0 0 1px rgba(255, 205, 130, 0.65),
+    0 16px 40px -10px rgba(255, 180, 84, 0.75);
+}
+
+.board:active {
+  transform: translateY(0);
+}
+
+/* ---- Motion ---- */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 640px) {
+  .route {
+    flex-direction: column;
+  }
+
+  .field + .field {
+    border-left: none;
+    border-top: 1px dashed var(--line);
+  }
+
+  .path {
+    left: 50%;
+    top: 0;
+    transform: translate(-50%, -50%) rotate(90deg);
+  }
+
+  .stub {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.9rem;
+  }
+
+  .stub::after {
+    border-left: none;
+    border-top: 1px dashed rgba(237, 232, 222, 0.22);
+    margin: 0;
+  }
+
+  .board {
+    margin-left: 0;
+    justify-content: center;
+  }
+
+  .stubInfo {
+    align-items: center;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wrap,
+  .stub {
+    animation: none;
+  }
+}

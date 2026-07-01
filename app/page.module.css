@@ -149,49 +149,6 @@
   animation: fadeUp 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.24s both;
 }
 
-.cta {
-  margin: clamp(2rem, 4.5vw, 2.8rem) auto 0;
-  display: flex;
-  width: fit-content;
-  max-width: 100%;
-  align-items: center;
-  gap: 0.6rem;
-  font-family: var(--font-sans);
-  font-weight: 600;
-  font-size: 1.02rem;
-  letter-spacing: -0.01em;
-  color: var(--bg-0);
-  background: linear-gradient(180deg, #ffd894, var(--amber-hot));
-  padding: 0.95rem 1.7rem 0.95rem 1.9rem;
-  border-radius: 999px;
-  box-shadow:
-    0 0 0 1px rgba(255, 180, 84, 0.4),
-    0 12px 32px -8px rgba(255, 180, 84, 0.5);
-  transition:
-    transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1),
-    box-shadow 0.25s ease;
-  animation: fadeUp 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.38s both;
-}
-
-.cta:hover {
-  transform: translateY(-2px);
-  box-shadow:
-    0 0 0 1px rgba(255, 205, 130, 0.65),
-    0 18px 46px -10px rgba(255, 180, 84, 0.78);
-}
-
-.cta:active {
-  transform: translateY(0);
-}
-
-.ctaArrow {
-  transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-.cta:hover .ctaArrow {
-  transform: translateX(3px);
-}
-
 /* ---- Motion ---- */
 @keyframes fadeUp {
   from {
@@ -246,8 +203,6 @@
   .topbar,
   .headline,
   .support,
-  .cta,
-  .micro,
   .pulse {
     animation: none;
   }

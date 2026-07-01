@@ -41,7 +41,10 @@ html {
 }
 
 body {
-  min-height: 100svh;
+  /* dvh (not svh): svh is the toolbar-shown height, so with the toolbar
+     hidden the page was shorter than the screen, leaving a white footer.
+     dvh tracks the live viewport height instead. */
+  min-height: 100dvh;
   max-width: 100vw;
   overflow-x: clip;
   background: var(--bg-1);
@@ -59,7 +62,12 @@ body {
 body::before {
   content: "";
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100%;
+  /* lvh = the largest (toolbar-hidden) viewport, so this dark layer always
+     reaches the bottom edge no matter the browser-chrome state. */
+  height: 100lvh;
   z-index: -1;
   background: var(--bg-0);
   pointer-events: none;

@@ -271,6 +271,15 @@
   opacity: 0.72;
 }
 
+.ticketLands {
+  margin-top: 0.15rem;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tk-muted);
+}
+
 /* Tear-off stub */
 .ticketStub {
   width: var(--stub-w);

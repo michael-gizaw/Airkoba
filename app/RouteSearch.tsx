@@ -4,37 +4,35 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Route } from "next";
 import { AIRPORTS, type Airport } from "./airports";
+import { arrivalLocal, estimateMinutes, haversineKm, ticketBits } from "./flight";
+import { useRoute } from "./route-context";
 import styles from "./RouteSearch.module.css";
 
 type Slot = "from" | "to";
 
-function haversineKm(a: Airport, b: Airport) {
-  const R = 6371;
-  const rad = Math.PI / 180;
-  const dLat = (b.lat - a.lat) * rad;
-  const dLon = (b.lon - a.lon) * rad;
-  const s =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLon / 2) ** 2;
-  return 2 * R * Math.asin(Math.sqrt(s));
-}
-
-// Rough airliner model: ~850 km/h cruise plus a taxi/climb/descent buffer,
-// rounded to 5 minutes. Close enough for an "estimated" label.
-function estimateMinutes(km: number) {
-  return Math.round(((km / 850 + 0.5) * 60) / 5) * 5;
-}
-
-// Flight number / seat / gate are theater, but they should be stable per
-// route rather than reshuffling on every render — derive them from a hash.
-function ticketBits(from: string, to: string) {
-  let h = 7;
-  for (const c of from + to) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  return {
-    flight: `AK ${100 + (h % 900)}`,
-    seat: `${3 + (h % 40)}${"ABCDEF"[(h >>> 3) % 6]}`,
-    gate: `${"ABCD"[(h >>> 5) % 4]}${1 + ((h >>> 7) % 14)}`,
-  };
+// The two-tone cabin chime that plays when you board. Deliberately quiet —
+// the only sound on the site.
+function playChime() {
+  try {
+    const ctx = new AudioContext();
+    const t = ctx.currentTime;
+    const tone = (freq: number, at: number, dur: number) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0, t + at);
+      gain.gain.linearRampToValueAtTime(0.06, t + at + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + at + dur);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(t + at);
+      osc.stop(t + at + dur + 0.05);
+    };
+    tone(830.6, 0, 0.9); // "bing"
+    tone(622.3, 0.32, 1.2); // "bong"
+  } catch {
+    // no audio available — the flight leaves anyway
+  }
 }
 
 const PLANE = (
@@ -51,6 +49,7 @@ const PLANE_LARGE = (
 
 export default function RouteSearch() {
   const router = useRouter();
+  const { setRoute } = useRoute();
   const [picked, setPicked] = useState<Record<Slot, Airport | null>>({
     from: null,
     to: null,
@@ -68,6 +67,13 @@ export default function RouteSearch() {
   useEffect(() => {
     router.prefetch("/lock-in");
   }, [router]);
+
+  // Publish the picked route so the globe can draw it.
+  useEffect(() => {
+    setRoute(
+      picked.from && picked.to ? { from: picked.from, to: picked.to } : null,
+    );
+  }, [picked, setRoute]);
 
   useEffect(() => {
     const onPointerDown = (e: PointerEvent) => {
@@ -139,6 +145,7 @@ export default function RouteSearch() {
       km: Math.round(km),
       h: Math.floor(minutes / 60),
       m: minutes % 60,
+      lands: arrivalLocal(picked.to, minutes),
       ...ticketBits(picked.from.code, picked.to.code),
     };
   }, [picked]);
@@ -150,6 +157,7 @@ export default function RouteSearch() {
     const reduceMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
+    playChime();
     if (reduceMotion) {
       router.push(dest);
       return;
@@ -261,6 +269,11 @@ export default function RouteSearch() {
               Flight {route.flight} &middot; Seat {route.seat} &middot; Gate{" "}
               {route.gate}
             </span>
+            {route.lands && (
+              <span className={styles.ticketLands}>
+                Departs now &middot; Lands {route.lands} local
+              </span>
+            )}
           </div>
           <div className={styles.ticketStub}>
             <button type="button" className={styles.board} onClick={board}>

@@ -1,11 +1,12 @@
-.room {
+.cabin {
+  position: relative;
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1.4rem;
-  padding: 2rem;
+  gap: 1.1rem;
+  padding: 2rem 1.5rem;
   text-align: center;
   background: radial-gradient(
     120% 90% at 50% 0%,
@@ -13,6 +14,17 @@
     var(--bg-1) 45%,
     var(--bg-0) 100%
   );
+}
+
+.cabinTop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(1.1rem, 3vw, 1.8rem) clamp(1.2rem, 4vw, 2.6rem);
 }
 
 .mark {
@@ -23,29 +35,251 @@
   color: var(--ink);
 }
 
-.accent {
+.markAccent {
+  color: var(--amber);
+}
+
+.flightNo {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ---- The window seat ---- */
+.window {
+  width: min(270px, 68vw);
+  aspect-ratio: 0.74;
+  padding: 16px;
+  background: linear-gradient(175deg, #1b2340, #0c1122 70%);
+  border-radius: 96px;
+  box-shadow:
+    inset 0 1px 0 rgba(237, 232, 222, 0.14),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.5),
+    0 30px 80px -30px rgba(0, 0, 0, 0.8);
+  animation: fadeUp 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.pane {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 82px;
+  overflow: hidden;
+  background: linear-gradient(
+    180deg,
+    #04060e 0%,
+    #0a1124 42%,
+    #16244a 74%,
+    #2a3a6e 92%,
+    #3d4a7c 100%
+  );
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.55);
+}
+
+/* Night-sky starfield */
+.pane::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(1px 1px at 22% 18%, rgba(237, 232, 222, 0.9), transparent 55%),
+    radial-gradient(1px 1px at 68% 9%, rgba(237, 232, 222, 0.7), transparent 55%),
+    radial-gradient(1.5px 1.5px at 81% 26%, rgba(237, 232, 222, 0.8), transparent 55%),
+    radial-gradient(1px 1px at 41% 32%, rgba(237, 232, 222, 0.55), transparent 55%),
+    radial-gradient(1px 1px at 12% 44%, rgba(237, 232, 222, 0.65), transparent 55%),
+    radial-gradient(1.5px 1.5px at 57% 21%, rgba(245, 200, 107, 0.75), transparent 55%),
+    radial-gradient(1px 1px at 88% 47%, rgba(237, 232, 222, 0.5), transparent 55%),
+    radial-gradient(1px 1px at 33% 8%, rgba(237, 232, 222, 0.75), transparent 55%),
+    radial-gradient(1px 1px at 74% 38%, rgba(237, 232, 222, 0.45), transparent 55%);
+}
+
+/* Warm horizon glow low in the window — the city you're flying toward. */
+.pane::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 30%;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgba(255, 180, 84, 0.14) 55%,
+    rgba(255, 180, 84, 0.28) 100%
+  );
+}
+
+/* Clouds drifting past below */
+.cloud {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(9px);
+  background: radial-gradient(
+    closest-side,
+    rgba(237, 232, 222, 0.2),
+    transparent
+  );
+  animation: drift linear infinite;
+}
+
+.cloudA {
+  width: 78%;
+  height: 14%;
+  top: 56%;
+  animation-duration: 44s;
+  animation-delay: -12s;
+}
+
+.cloudB {
+  width: 55%;
+  height: 11%;
+  top: 71%;
+  opacity: 0.8;
+  animation-duration: 62s;
+  animation-delay: -40s;
+}
+
+.cloudC {
+  width: 92%;
+  height: 16%;
+  top: 82%;
+  opacity: 0.65;
+  animation-duration: 34s;
+  animation-delay: -22s;
+}
+
+/* ---- Route progress ---- */
+.strip {
+  margin-top: 0.9rem;
+  width: min(360px, 82vw);
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  animation: fadeUp 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s both;
+}
+
+.stripCode {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
+  color: var(--ink-2);
+}
+
+.stripTrack {
+  position: relative;
+  flex: 1;
+  height: 16px;
+}
+
+.stripTrack::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background-image: linear-gradient(
+    90deg,
+    rgba(237, 232, 222, 0.3) 0 6px,
+    transparent 6px 12px
+  );
+  background-size: 12px 1px;
+}
+
+.stripPlane {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--amber-hot);
+  filter: drop-shadow(0 0 8px rgba(255, 180, 84, 0.5));
+  transition: left 1s linear;
+}
+
+/* ---- Clock ---- */
+.clock {
+  font-family: var(--font-display);
+  font-variation-settings: "opsz" 90;
+  font-weight: 380;
+  font-size: clamp(2.4rem, 7vw, 3.4rem);
+  line-height: 1.05;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  animation: fadeUp 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.25s both;
+}
+
+.seconds {
   color: var(--amber);
 }
 
 .note {
-  font-family: var(--font-display);
-  font-variation-settings: "opsz" 40;
-  font-size: clamp(1.4rem, 4vw, 2rem);
-  font-weight: 360;
-  line-height: 1.25;
-  color: var(--ink-2);
-  max-width: 26rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  animation: fadeUp 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s both;
 }
 
-.back {
+.soon {
+  margin-top: 1.4rem;
   font-family: var(--font-mono);
-  font-size: 0.78rem;
-  letter-spacing: 0.03em;
+  font-size: 0.64rem;
+  letter-spacing: 0.1em;
+  color: rgba(126, 136, 163, 0.6);
+  animation: fadeUp 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.35s both;
+}
+
+.deplane {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
   color: var(--muted);
-  padding: 0.5rem 0.2rem;
+  padding: 0.4rem 0.2rem;
   transition: color 0.2s ease;
 }
 
-.back:hover {
+.deplane:hover {
   color: var(--amber);
+}
+
+/* ---- Motion ---- */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translateX(-130%);
+  }
+  to {
+    transform: translateX(230%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .window,
+  .strip,
+  .clock,
+  .note,
+  .soon {
+    animation: none;
+  }
+
+  .cloud {
+    animation: none;
+    transform: none;
+  }
+
+  .stripPlane {
+    transition: none;
+  }
 }

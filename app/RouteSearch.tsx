@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
+import type { Route } from "next";
 import { AIRPORTS, type Airport } from "./airports";
 import styles from "./RouteSearch.module.css";
 
@@ -24,13 +25,32 @@ function estimateMinutes(km: number) {
   return Math.round(((km / 850 + 0.5) * 60) / 5) * 5;
 }
 
+// Flight number / seat / gate are theater, but they should be stable per
+// route rather than reshuffling on every render — derive them from a hash.
+function ticketBits(from: string, to: string) {
+  let h = 7;
+  for (const c of from + to) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return {
+    flight: `AK ${100 + (h % 900)}`,
+    seat: `${3 + (h % 40)}${"ABCDEF"[(h >>> 3) % 6]}`,
+    gate: `${"ABCD"[(h >>> 5) % 4]}${1 + ((h >>> 7) % 14)}`,
+  };
+}
+
 const PLANE = (
   <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
     <path d="M2 21 23 12 2 3l0 7 15 2-15 2z" />
   </svg>
 );
 
+const PLANE_LARGE = (
+  <svg width="38" height="38" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M2 21 23 12 2 3l0 7 15 2-15 2z" />
+  </svg>
+);
+
 export default function RouteSearch() {
+  const router = useRouter();
   const [picked, setPicked] = useState<Record<Slot, Airport | null>>({
     from: null,
     to: null,
@@ -38,11 +58,16 @@ export default function RouteSearch() {
   const [text, setText] = useState<Record<Slot, string>>({ from: "", to: "" });
   const [open, setOpen] = useState<Slot | null>(null);
   const [active, setActive] = useState(0);
+  const [boarding, setBoarding] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRefs = {
     from: useRef<HTMLInputElement>(null),
     to: useRef<HTMLInputElement>(null),
   };
+
+  useEffect(() => {
+    router.prefetch("/lock-in");
+  }, [router]);
 
   useEffect(() => {
     const onPointerDown = (e: PointerEvent) => {
@@ -114,8 +139,24 @@ export default function RouteSearch() {
       km: Math.round(km),
       h: Math.floor(minutes / 60),
       m: minutes % 60,
+      ...ticketBits(picked.from.code, picked.to.code),
     };
   }, [picked]);
+
+  const board = () => {
+    if (!route || boarding) return;
+    const dest =
+      `/lock-in?from=${route.from.code}&to=${route.to.code}` as Route;
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    if (reduceMotion) {
+      router.push(dest);
+      return;
+    }
+    setBoarding(true);
+    window.setTimeout(() => router.push(dest), 1550);
+  };
 
   const fields: { slot: Slot; eyebrow: string; placeholder: string; label: string }[] = [
     { slot: "from", eyebrow: "Current", placeholder: "Where are you now?", label: "Current airport" },
@@ -199,39 +240,56 @@ export default function RouteSearch() {
       </button>
 
       {route && (
-        <div className={styles.stub}>
-          <div className={styles.stubInfo}>
-            <span className={styles.stubCodes}>
+        <div className={styles.ticket}>
+          <div className={styles.ticketMain}>
+            <span className={styles.ticketBrand}>
+              Airkoba Air &middot; Boarding pass
+            </span>
+            <span className={styles.ticketCodes}>
               {route.from.code}
-              <span className={styles.stubPlane}>{PLANE}</span>
+              <span className={styles.ticketPlane}>{PLANE}</span>
               {route.to.code}
-              <span className={styles.stubKm}>
+              <span className={styles.ticketKm}>
                 {route.km.toLocaleString("en-US")} km
               </span>
             </span>
-            <span className={styles.stubTime}>
+            <span className={styles.ticketTime}>
               {route.h}h {String(route.m).padStart(2, "0")}m
             </span>
-            <span className={styles.stubLabel}>estimated flight time</span>
+            <span className={styles.ticketLabel}>estimated flight time</span>
+            <span className={styles.ticketMeta}>
+              Flight {route.flight} &middot; Seat {route.seat} &middot; Gate{" "}
+              {route.gate}
+            </span>
           </div>
-          <Link
-            href={{
-              pathname: "/lock-in",
-              query: { from: route.from.code, to: route.to.code },
-            }}
-            className={styles.board}
-          >
-            Board
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path
-                d="M5 12h13M13 6l6 6-6 6"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </Link>
+          <div className={styles.ticketStub}>
+            <button type="button" className={styles.board} onClick={board}>
+              Board
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M5 12h13M13 6l6 6-6 6"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
+            <span className={styles.barcode} aria-hidden="true" />
+          </div>
+        </div>
+      )}
+
+      {boarding && route && (
+        <div className={styles.takeoff} role="status">
+          <div className={styles.runway}>
+            <span className={styles.takeoffPlane}>{PLANE_LARGE}</span>
+          </div>
+          <span className={styles.wheelsUp}>
+            Wheels up &middot; {route.from.code}
+            <span className={styles.wheelsPlane}>{PLANE}</span>
+            {route.to.code}
+          </span>
         </div>
       )}
     </div>

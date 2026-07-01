@@ -27,8 +27,8 @@ export default function Home() {
         </h1>
 
         <p className={styles.support}>
-          Airkoba is where focus goes global, thousands of students are locked
-          in right now, grab a seat and go quiet with them
+          Board a virtual flight and lock in for the whole ride, the flight
+          time is your study session, no getting off until you land
         </p>
 
         <RouteSearch />

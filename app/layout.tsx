@@ -27,7 +27,7 @@ const fraunces = localFont({
 export const metadata: Metadata = {
   title: "Airkoba",
   description:
-    "Study your way to cloud nine with Airkoba, where focus goes global and thousands of students are locked in right now",
+    "Airkoba is a study tool where you board a virtual flight and lock in for the whole ride, the flight time is your study session",
 };
 
 // Declare the dark scheme at the document level (emits

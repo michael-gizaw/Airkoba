@@ -31,6 +31,10 @@
 }
 
 html {
+  /* Paint the root so the canvas/overscroll area is never the default white.
+     Setting overflow-x on <html> stops <body>'s background from propagating
+     to the canvas, so the root needs its own background. */
+  background: var(--bg-0);
   -webkit-text-size-adjust: 100%;
 }
 
